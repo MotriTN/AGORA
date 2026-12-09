@@ -2,9 +2,11 @@
 
 Hub mobile de la vie associative de l'ESCS : les étudiants découvrent les clubs et leurs événements, s'inscrivent et gardent leurs favoris ; les organisateurs publient et gèrent les événements de leur club.
 
-**Binôme :** Mohamed Trigui et Asma Derbel — projet Flutter du module Développement mobile.
+**Binôme :** Mohamed Trigui et Asma Derbel (G4) — projet Flutter du module Développement mobile.
 
-> ⚠️ Ce code a été généré avec l'aide de Claude **sans être compilé** (aucun SDK Flutter disponible dans l'environnement de génération). Lancez `flutter analyze` et corrigez les éventuelles erreurs avant tout commit ; consignez chaque correction dans `docs/rapport_ia.md`.
+**Livrables :** [Cahier des charges](docs/cahier_des_charges.md) · [Rapport d'intégration de l'IA](docs/rapport_ia.md) · [Rapport de captures](docs/rapport_captures.md) · [Journal de développement](docs/journal_developpement.md) · [Notes pour l'oral](docs/presentation_orale.md)
+
+> La première version du code a été générée avec l'aide de Claude, puis compilée, analysée (`flutter analyze` : 0 problème), testée (`flutter test`) et exécutée sur émulateur Android par l'équipe. Détails dans `docs/rapport_ia.md`.
 
 ## Lancer le projet
 
@@ -16,6 +18,40 @@ flutter run
 ```
 
 Flutter **3.47 ou plus récent** requis : Material vient du paquet `material_ui` (`package:material_ui/material_ui.dart`), qui remplace `package:flutter/material.dart`, déprécié depuis 3.47.
+
+## Fonctionnalités IA
+
+| Fonctionnalité | Où | Technologie | Réseau |
+|---|---|---|---|
+| **Assistant Agora** : questions en français sur les événements, réponses limitées au catalogue, raccourcis vers les fiches citées | ✨ dans l'AppBar du fil → `screens/assistant_screen.dart` | Gemini (`services/ai_service.dart`) | Oui |
+| **Rédiger avec l'IA** : brouillon de description à partir du titre, des détails et de mots-clés | `screens/event_form_screen.dart` | Gemini | Oui |
+| **Scanner une affiche** : photo → texte (OCR) → formulaire pré-rempli | `screens/event_form_screen.dart`, `services/poster_scan_service.dart` | ML Kit sur l'appareil (OCR) + Gemini pour structurer ; règles locales si pas de clé | OCR hors ligne |
+| **Pour toi** : recommandations d'après les favoris et inscriptions, avec la raison affichée | haut du fil → `widgets/for_you_section.dart`, `services/recommendation_service.dart` | Filtrage par contenu, sur l'appareil | Non |
+
+### Configurer la clé Gemini
+
+1. Créez une clé gratuite sur Google AI Studio.
+2. Copiez `env.example.json` en `env.json` et collez la clé. `env.json` est ignoré par Git : **ne committez jamais la clé**.
+3. Lancez : `flutter run --dart-define-from-file=env.json`
+
+Sans clé, l'app fonctionne : « Pour toi » et l'OCR restent actifs, et les écrans IA affichent un message clair.
+
+### À ajouter dans les dossiers générés par `flutter create`
+
+- **Android** (`android/app/src/main/AndroidManifest.xml`, avant `<application>`) : `<uses-permission android:name="android.permission.INTERNET"/>` — sans cette ligne, l'IA ne marche pas en build release.
+- **iOS** (`ios/Runner/Info.plist`) : clés `NSCameraUsageDescription` et `NSPhotoLibraryUsageDescription`, et cible de déploiement iOS 15.5 minimum (ML Kit).
+
+### Limite connue (production)
+
+Avec `--dart-define`, la clé est incluse dans l'application compilée et peut être extraite. C'est acceptable pour la démo ; pour une vraie publication, il faut passer par un serveur intermédiaire (par exemple Firebase AI Logic ou une Cloud Function) qui garde la clé.
+
+## Captures d'écran automatiques
+
+L'application se pilote seule et enregistre les 17 captures du rapport dans `docs/screenshots/`. Sous Windows, émulateur ouvert : double-cliquer sur `capture_screenshots.bat`. Ou bien :
+
+```bash
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/screenshots_test.dart -d emulator-5554 --dart-define-from-file=env.json
+```
 
 ## Structure
 
