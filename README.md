@@ -302,9 +302,9 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 <div align="center">
 
-| <a href="https://github.com/MotriTN"><img src="https://github.com/MotriTN.png" width="100" alt="Mohamed Trigui" /></a> | <img src="https://ui-avatars.com/api/?name=Asma+Derbel&size=200&background=6B7F3A&color=fff&rounded=true&bold=true" width="100" alt="Asma Derbel" /> |
+| <a href="https://github.com/MotriTN"><img src="https://github.com/MotriTN.png" width="100" alt="Mohamed Trigui" /></a> | <a href="https://github.com/asmaaaderbel2005"><img src="https://github.com/asmaaaderbel2005.png" width="100" alt="Asma Derbel" /></a> |
 |:---:|:---:|
-| **Mohamed Trigui**<br /><sub>[@MotriTN](https://github.com/MotriTN)</sub> | **Asma Derbel**<br /><sub>Binôme</sub> |
+| **Mohamed Trigui**<br /><sub>[@MotriTN](https://github.com/MotriTN)</sub> | **Asma Derbel**<br /><sub>[@asmaaaderbel2005](https://github.com/asmaaaderbel2005)</sub> |
 
 Tout le projet a été réalisé **ensemble**, en appel Google Meet : idée, conception, code, tests, captures et rapport.
 
