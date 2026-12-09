@@ -17,6 +17,32 @@ flutter run
 
 Flutter **3.47 ou plus récent** requis : Material vient du paquet `material_ui` (`package:material_ui/material_ui.dart`), qui remplace `package:flutter/material.dart`, déprécié depuis 3.47.
 
+## Fonctionnalités IA
+
+| Fonctionnalité | Où | Technologie | Réseau |
+|---|---|---|---|
+| **Assistant Agora** : questions en français sur les événements, réponses limitées au catalogue, raccourcis vers les fiches citées | ✨ dans l'AppBar du fil → `screens/assistant_screen.dart` | Gemini (`services/ai_service.dart`) | Oui |
+| **Rédiger avec l'IA** : brouillon de description à partir du titre, des détails et de mots-clés | `screens/event_form_screen.dart` | Gemini | Oui |
+| **Scanner une affiche** : photo → texte (OCR) → formulaire pré-rempli | `screens/event_form_screen.dart`, `services/poster_scan_service.dart` | ML Kit sur l'appareil (OCR) + Gemini pour structurer ; règles locales si pas de clé | OCR hors ligne |
+| **Pour toi** : recommandations d'après les favoris et inscriptions, avec la raison affichée | haut du fil → `widgets/for_you_section.dart`, `services/recommendation_service.dart` | Filtrage par contenu, sur l'appareil | Non |
+
+### Configurer la clé Gemini
+
+1. Créez une clé gratuite sur Google AI Studio.
+2. Copiez `env.example.json` en `env.json` et collez la clé. `env.json` est ignoré par Git : **ne committez jamais la clé**.
+3. Lancez : `flutter run --dart-define-from-file=env.json`
+
+Sans clé, l'app fonctionne : « Pour toi » et l'OCR restent actifs, et les écrans IA affichent un message clair.
+
+### À ajouter dans les dossiers générés par `flutter create`
+
+- **Android** (`android/app/src/main/AndroidManifest.xml`, avant `<application>`) : `<uses-permission android:name="android.permission.INTERNET"/>` — sans cette ligne, l'IA ne marche pas en build release.
+- **iOS** (`ios/Runner/Info.plist`) : clés `NSCameraUsageDescription` et `NSPhotoLibraryUsageDescription`, et cible de déploiement iOS 15.5 minimum (ML Kit).
+
+### Limite connue (production)
+
+Avec `--dart-define`, la clé est incluse dans l'application compilée et peut être extraite. C'est acceptable pour la démo ; pour une vraie publication, il faut passer par un serveur intermédiaire (par exemple Firebase AI Logic ou une Cloud Function) qui garde la clé.
+
 ## Structure
 
 ```

@@ -4,3 +4,6 @@ build/
 .packages
 *.iml
 .idea/
+
+# Secrets (Gemini API key)
+env.json

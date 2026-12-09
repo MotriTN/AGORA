@@ -89,6 +89,8 @@ class AppState extends ChangeNotifier {
 
   int get registrationCount => _registrations.length;
 
+  Set<String> get registeredEventIds => {for (final r in _registrations) r.eventId};
+
   bool isRegistered(String eventId) => _registrations.any((r) => r.eventId == eventId);
 
   // Settings

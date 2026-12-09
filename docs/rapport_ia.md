@@ -147,6 +147,36 @@ testWidgets('RoleSelectScreen shows both role buttons', (tester) async {
 
 ---
 
+## Cas 6 — Fonctionnalités IA dans l'application
+
+### Prompt soumis
+> I now remembered that the professor wants us to integrate some type of AI functionalities in the APP
+
+Puis, en réponse aux questions de Claude : les quatre fonctionnalités proposées (rédiger avec l'IA, assistant, « Pour toi », scanner une affiche), avec Google Gemini, « do it fast ».
+
+### Contenu généré par l'IA (extrait de `lib/services/ai_service.dart`)
+```dart
+return generate(
+  system: 'Tu es l\'assistant de l\'application Agora, la vie associative de l\'ESCS. '
+      'Réponds en français, en 2 à 5 phrases, uniquement à partir de la liste d\'événements ci-dessous. '
+      'Cite les titres exacts entre guillemets. ... N\'invente jamais d\'événement, de date ou de lieu.\n\n'
+      'Événements :\n$catalog',
+  messages: history,
+);
+```
+Choix proposés par l'IA : clé hors du dépôt (`env.json` + `--dart-define-from-file`), réponses limitées au catalogue pour éviter les hallucinations, repli sans clé (règles locales pour l'affiche, recommandations calculées sur l'appareil).
+
+### Améliorations et validation par l'équipe
+*À remplir par l'équipe.*
+- [ ] Tester l'assistant avec des questions hors sujet : invente-t-il des événements ?
+- [ ] Tester « Rédiger avec l'IA » : la description respecte-t-elle les notes, sans inventer de prix ou d'intervenants ?
+- [ ] Scanner 2 ou 3 vraies affiches de clubs et noter les champs mal reconnus
+- [ ] Vérifier que la clé n'apparaît nulle part dans l'historique Git
+- [ ] Discuter la limite : clé embarquée dans l'APK et piste d'un serveur intermédiaire
+- [ ] Modifications effectuées :
+
+---
+
 ## Validation globale du code généré
 
 *À remplir par l'équipe avec les résultats réels.*
