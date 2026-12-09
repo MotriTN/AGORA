@@ -15,7 +15,7 @@ flutter analyze
 flutter run
 ```
 
-Flutter **3.35 ou plus récent** requis (`RadioGroup`, `DropdownButtonFormField.initialValue`).
+Flutter **3.47 ou plus récent** requis : Material vient du paquet `material_ui` (`package:material_ui/material_ui.dart`), qui remplace `package:flutter/material.dart`, déprécié depuis 3.47.
 
 ## Structure
 

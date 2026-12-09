@@ -123,6 +123,30 @@ Dismissible(
 
 ---
 
+## Cas 5 — Correction des erreurs de `flutter analyze` (Flutter 3.47+)
+
+### Prompt soumis
+Sortie complète de `flutter analyze` collée dans Claude : 27 problèmes, dont 24 notes `deprecated_member_use` (« 'package:flutter/material.dart' is deprecated… Use package:material_ui/material_ui.dart ») et 3 erreurs dans `test/widget_test.dart` (`uri_does_not_exist` pour `material_ui`, `creation_with_non_type` pour `MyApp`, `undefined_identifier` pour `Icons`).
+
+### Contenu généré par l'IA
+- Diagnostic : depuis Flutter 3.47, Material est publié à part dans le paquet `material_ui`. Le test généré par `flutter create` importait ce paquet, absent du `pubspec.yaml` de l'IA, et testait la classe `MyApp` du modèle par défaut.
+- Corrections (branche `fix/analyze-material-ui`) : ajout de `material_ui: ^1.0.0` dans `pubspec.yaml` ; remplacement de `package:flutter/material.dart` par `package:material_ui/material_ui.dart` dans `lib/` (`package:flutter/widgets.dart` dans `club.dart`) ; suppression de `flutter_localizations`, car `GlobalMaterialLocalizations.delegates` vient désormais de `material_ui` ; nouveau `test/widget_test.dart` :
+```dart
+testWidgets('RoleSelectScreen shows both role buttons', (tester) async {
+  await tester.pumpWidget(const MaterialApp(home: RoleSelectScreen()));
+  expect(find.text('Je suis étudiant'), findsOneWidget);
+  ...
+});
+```
+
+### Améliorations et validation par l'équipe
+*À remplir par l'équipe.*
+- [ ] Relancer `flutter pub get`, `flutter analyze` (objectif : 0 problème) et `flutter test`
+- [ ] Vérifier que les sélecteurs de date s'affichent bien en français
+- [ ] Modifications effectuées :
+
+---
+
 ## Validation globale du code généré
 
 *À remplir par l'équipe avec les résultats réels.*
