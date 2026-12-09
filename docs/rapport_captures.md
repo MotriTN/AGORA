@@ -55,3 +55,15 @@ Inscrits à un événement, avec le niveau, le type de participation et un bouto
 ![](screenshots/profile.png)
 ![](screenshots/profile_dark.png)
 Changement de rôle (SegmentedButton), choix du club géré, mode sombre (Switch) appliqué à toute l'application, boîte « À propos ».
+
+## 13. Recommandations « Pour toi »
+![](screenshots/for_you.png)
+Bandeau en haut du fil, calculé sur l'appareil à partir des favoris et des inscriptions. Chaque carte affiche la raison de la recommandation.
+
+## 14. Assistant Agora (IA)
+![](screenshots/assistant.png)
+Discussion en français avec Gemini. Les réponses se limitent aux événements de l'application ; les événements cités deviennent des raccourcis vers leur fiche.
+
+## 15. Rédiger avec l'IA et scanner une affiche
+![](screenshots/event_form_ai.png)
+Dans le formulaire organisateur : « Scanner une affiche » lit le texte d'une photo (OCR sur l'appareil) et pré-remplit les champs ; « Rédiger avec l'IA » propose une description à partir du titre et de mots-clés.

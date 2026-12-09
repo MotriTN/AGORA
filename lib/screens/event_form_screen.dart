@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:image_picker/image_picker.dart';
+
 import '../models/event.dart';
+import '../services/ai_service.dart';
 import '../services/app_state.dart';
+import '../services/poster_scan_service.dart';
 import '../utils/format.dart';
 
 /// Create (event == null) or edit an event. Returns an Event with Navigator.pop.
@@ -28,6 +32,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
   late DateTime _dateTime;
   late bool _isOnline;
   late bool _membersOnly;
+  bool _writing = false;
+  bool _scanning = false;
 
   bool get _isEdit => widget.event != null;
 
@@ -69,6 +75,98 @@ class _EventFormScreenState extends State<EventFormScreen> {
       final t = time ?? TimeOfDay.fromDateTime(_dateTime);
       _dateTime = DateTime(date.year, date.month, date.day, t.hour, t.minute);
     });
+  }
+
+  void _snack(String message) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+  /// AI: drafts the description from the title, details and the organizer's notes.
+  Future<void> _writeWithAi() async {
+    if (_title.text.trim().isEmpty) {
+      _snack('Saisis d\'abord un titre.');
+      return;
+    }
+    setState(() => _writing = true);
+    try {
+      final text = await AiService.writeDescription(
+        title: _title.text.trim(),
+        category: _category,
+        club: appState.clubById(widget.event?.clubId ?? widget.clubId),
+        dateTime: _dateTime,
+        isOnline: _isOnline,
+        venue: _venue.text.trim(),
+        notes: _description.text.trim(),
+      );
+      if (!mounted) return;
+      final previous = _description.text;
+      setState(() => _description.text = text);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text('Description rédigée par l\'IA. Relis-la avant de publier.'),
+        action: SnackBarAction(label: 'Annuler', onPressed: () => _description.text = previous),
+      ));
+    } on AiException catch (e) {
+      if (mounted) _snack(e.message);
+    } finally {
+      if (mounted) setState(() => _writing = false);
+    }
+  }
+
+  /// AI: on-device OCR of a poster, then fills the form.
+  Future<void> _scanPoster() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Prendre une photo de l\'affiche'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choisir dans la galerie'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    setState(() => _scanning = true);
+    try {
+      final text = await PosterScanService.pickAndRead(source);
+      if (text == null || !mounted) return;
+      if (text.trim().isEmpty) {
+        _snack('Aucun texte reconnu sur l\'image.');
+        return;
+      }
+      final draft = await PosterScanService.toDraft(text);
+      if (!mounted) return;
+      setState(() {
+        if (draft.title != null) _title.text = draft.title!;
+        if (draft.description != null) _description.text = draft.description!;
+        if (draft.category != null) _category = draft.category!;
+        if (draft.isOnline != null) _isOnline = draft.isOnline!;
+        if (draft.onlineUrl != null) _onlineUrl.text = draft.onlineUrl!;
+        if (draft.venue != null) _venue.text = draft.venue!;
+        if (draft.date != null || draft.time != null) {
+          final d = draft.date ?? _dateTime;
+          final t = draft.time ?? TimeOfDay.fromDateTime(_dateTime);
+          _dateTime = DateTime(d.year, d.month, d.day, t.hour, t.minute);
+        }
+      });
+      _snack(draft.usedAi
+          ? 'Formulaire pré-rempli par l\'IA. Vérifie chaque champ.'
+          : 'Formulaire pré-rempli depuis l\'affiche. Vérifie chaque champ.');
+    } catch (_) {
+      if (mounted) _snack('Lecture de l\'affiche impossible sur cet appareil.');
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
   }
 
   void _save() {
@@ -114,6 +212,15 @@ class _EventFormScreenState extends State<EventFormScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                OutlinedButton.icon(
+                  icon: _scanning
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.document_scanner_outlined),
+                  label: const Text('Scanner une affiche (IA)'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+                  onPressed: _scanning ? null : _scanPoster,
+                ),
+                const SizedBox(height: 16),
                 TextFormField(
                   controller: _title,
                   decoration: const InputDecoration(labelText: 'Titre', prefixIcon: Icon(Icons.title)),
@@ -124,10 +231,24 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   controller: _description,
                   minLines: 3,
                   maxLines: 6,
-                  decoration: const InputDecoration(labelText: 'Description', alignLabelWithHint: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Description',
+                    helperText: 'Astuce : écris quelques mots-clés puis « Rédiger avec l\'IA ».',
+                    alignLabelWithHint: true,
+                  ),
                   validator: (v) => (v == null || v.trim().length < 20)
                       ? 'Décris l\'événement (20 caractères min.)'
                       : null,
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    icon: _writing
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.auto_awesome),
+                    label: const Text('Rédiger avec l\'IA'),
+                    onPressed: _writing ? null : _writeWithAi,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<EventCategory>(

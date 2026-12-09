@@ -59,7 +59,7 @@ void restoreEvent(Event event, int index) {
 
 ### Améliorations et validation par l'équipe
 *À remplir par l'équipe.*
-- [ ] Tester : supprimer un événement favori puis **Annuler** — le favori est-il perdu ? (`removeEvent` retire l'id des favoris et `restoreEvent` ne le remet pas) — corriger si besoin
+- [x] Bug confirmé : un événement favori supprimé puis restauré avec **Annuler** perdait son favori (`removeEvent` retirait l'id, `restoreEvent` ne le remettait pas). Correction : `removeEvent` ne touche plus aux favoris ; le getter `favorites` ne liste que les événements existants.
 - [ ] Vérifier que `restoreEvent` avec un index `-1` ne plante pas
 - [ ] Évaluer le choix d'une instance globale `appState` par rapport à un passage par constructeur ou `InheritedWidget`
 - [ ] Modifications effectuées :
@@ -147,26 +147,67 @@ testWidgets('RoleSelectScreen shows both role buttons', (tester) async {
 
 ---
 
+## Cas 6 — Fonctionnalités IA dans l'application
+
+### Prompt soumis
+> I now remembered that the professor wants us to integrate some type of AI functionalities in the APP
+
+Puis, en réponse aux questions de Claude : les quatre fonctionnalités proposées (rédiger avec l'IA, assistant, « Pour toi », scanner une affiche), avec Google Gemini, « do it fast ».
+
+### Contenu généré par l'IA (extrait de `lib/services/ai_service.dart`)
+```dart
+return generate(
+  system: 'Tu es l\'assistant de l\'application Agora, la vie associative de l\'ESCS. '
+      'Réponds en français, en 2 à 5 phrases, uniquement à partir de la liste d\'événements ci-dessous. '
+      'Cite les titres exacts entre guillemets. ... N\'invente jamais d\'événement, de date ou de lieu.\n\n'
+      'Événements :\n$catalog',
+  messages: history,
+);
+```
+Choix proposés par l'IA : clé hors du dépôt (`env.json` + `--dart-define-from-file`), réponses limitées au catalogue pour éviter les hallucinations, repli sans clé (règles locales pour l'affiche, recommandations calculées sur l'appareil).
+
+### Améliorations et validation par l'équipe
+*À remplir par l'équipe.*
+- [ ] Tester l'assistant avec des questions hors sujet : invente-t-il des événements ?
+- [ ] Tester « Rédiger avec l'IA » : la description respecte-t-elle les notes, sans inventer de prix ou d'intervenants ?
+- [ ] Scanner 2 ou 3 vraies affiches de clubs et noter les champs mal reconnus
+- [ ] Vérifier que la clé n'apparaît nulle part dans l'historique Git
+- [ ] Discuter la limite : clé embarquée dans l'APK et piste d'un serveur intermédiaire
+- [ ] Modifications effectuées :
+
+---
+
 ## Validation globale du code généré
 
-*À remplir par l'équipe avec les résultats réels.*
+Résultats réels obtenus par l'équipe le 9 décembre 2026 (appel Google Meet), sur le PC de Mohamed (Windows 10, Flutter ≥ 3.47).
 
 | Vérification | Résultat |
 |---|---|
-| `flutter analyze` (nombre d'erreurs / avertissements avant et après corrections) | |
-| `flutter run` sur Android (modèle, version) | |
-| Liens externes testés (mail, téléphone, Instagram, Maps, partage) | |
-| Mode sombre, tablette / grand écran | |
-| Points du code modifiés, restructurés ou réécrits | |
+| `flutter analyze` sur le premier code généré | **27 problèmes** : 24 notes de dépréciation (`package:flutter/material.dart` remplacé par `material_ui` depuis Flutter 3.47) et 3 erreurs dans le test par défaut. Le code généré ne connaissait pas cette évolution récente de Flutter. |
+| `flutter analyze` après correction (PR #1 + #2) | **No issues found** |
+| `flutter test` | **All tests passed** (2 tests) |
+| Exécution sur émulateur Android 15 (x86_64) | Application lancée, parcours étudiant et organisateur testés |
+| Assistant IA | Question « Je cherche un événement tech » : 4 événements tech cités, raccourcis corrects. Question hors sujet « what's the best club ? » (en anglais) : réponse en français, aucun événement inventé, alternatives proposées |
+| Scan d'affiche | Image transférée sur l'émulateur avec `adb push`, puis lecture par OCR |
+| Points du code modifiés après génération | voir ci-dessous |
 
-**Points à surveiller lors de la première compilation** (signalés par l'IA, car le code n'a pas été compilé) :
-- les API récentes `RadioGroup` et `DropdownButtonFormField.initialValue` exigent Flutter 3.35 ou plus ;
-- l'API `SharePlus.instance.share(ShareParams(...))` correspond à `share_plus` 11 ;
-- d'éventuels avertissements de dépréciation sur `AppBarTheme` / `InputDecorationTheme` selon la version de Flutter.
+### Problèmes réels rencontrés et corrigés
 
-## Analyse critique (à rédiger par l'équipe)
+1. **API Material dépréciée (Flutter 3.47)** — détecté par `flutter analyze`. Migration vers `material_ui` et remplacement du test par défaut (cas 5).
+2. **Permission Internet absente en release** — l'IA fonctionnait sur l'émulateur (manifest *debug*) mais aurait échoué dans l'APK final. L'équipe a ajouté `<uses-permission android:name="android.permission.INTERNET"/>` dans `android/app/src/main/AndroidManifest.xml`.
+3. **Avertissement KGP (`share_plus`)** — Flutter signale que les plugins appliquant le Kotlin Gradle Plugin ne compileront plus dans une future version. Mise à jour de `share_plus` 11 → 13.3.1, qui prend en charge le Kotlin intégré.
+4. **Installation bloquée (38 min) sur l'émulateur** — l'analyse du journal de l'émulateur (`emulator -avd … -no-snapshot-load`) a montré « not enough disk space » : le problème venait du disque du PC, pas de l'application. Après nettoyage, l'installation prend **3,2 s**.
+5. **Clé API** — la clé Gemini est gardée dans `env.json`, exclu de Git, et passée par `--dart-define-from-file`. Limite identifiée : la clé reste extractible de l'APK (voir analyse critique).
 
-- Ce que l'IA a bien fait :
-- Ce qu'elle a mal fait ou omis :
-- Ce que vous avez appris en corrigeant :
-- Limites de l'usage de l'IA pour ce projet :
+### À compléter par l'équipe
+- [ ] Captures d'écran de chaque écran (`docs/screenshots/`)
+- [ ] Toute modification faite après le 9 décembre
+
+## Analyse critique
+
+*Points relevés pendant la session ; à reformuler avec vos propres mots avant le rendu.*
+
+- **Ce que l'IA a bien fait :** passer en environ 2 h 10 de l'idée à un prototype fonctionnel (cahier des charges, 13 écrans, données, documentation) ; respecter les exigences du sujet point par point (tableau « Exigence → fichier » du README) ; proposer des choix prudents pour l'IA embarquée (réponses limitées au catalogue, clé hors du dépôt, mode dégradé sans clé).
+- **Ce qu'elle a mal fait ou omis :** le code n'a pas pu être compilé dans l'environnement de l'IA ; il ignorait la migration `material_ui` de Flutter 3.47 ; il a oublié la permission Internet en release ; un bug logique est resté (un favori est perdu si on annule la suppression d'un événement, cas 2).
+- **Ce que nous avons appris en corrigeant :** lire `flutter analyze` et distinguer erreurs et notes ; la différence entre manifest *debug* et *main* ; le fonctionnement d'`adb` (plusieurs appareils, `-s`, `push`) ; diagnostiquer un problème d'environnement (espace disque) plutôt que de soupçonner le code.
+- **Limites de l'usage de l'IA :** tout code généré doit être compilé, testé et compris par l'équipe ; une clé API embarquée dans l'application peut être extraite, il faudrait un serveur intermédiaire en production ; l'assistant dépend du réseau et d'un service externe pendant la démo.

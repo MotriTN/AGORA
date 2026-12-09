@@ -13,6 +13,7 @@
 - **Domaine fonctionnel :** vie étudiante, gestion d'événements associatifs.
 - **Clubs présentés (5) :** IEEE ESCS Student Branch, AIESEC in Thyna, Microsoft Tech Club, EPIK Leaders, Enactus.
 - **Description technique :** application Flutter (Material 3) multi-écrans, deux rôles (Étudiant / Organisateur), état partagé réactif via `ChangeNotifier`, données locales chargées depuis des fichiers JSON (`assets/data/`), intégration des services de la plateforme (`url_launcher` pour mail, téléphone, Instagram, Google Maps et liens en ligne ; `share_plus` pour le partage).
+- **Intelligence artificielle intégrée :** assistant conversationnel (Gemini) limité au catalogue d'événements, rédaction de descriptions assistée, lecture d'affiches par OCR sur l'appareil (ML Kit), recommandations « Pour toi » calculées localement.
 - **Valeur ajoutée :** un seul point d'accès au lieu d'Instagram, de groupes Facebook et de Google Forms dispersés ; inscription en quelques secondes ; gestion directe des événements par les organisateurs.
 
 **Choix par défaut :** données locales uniquement (aucun backend, aucune dépendance réseau pendant la démo), Material 3, thème clair et sombre, événements fictifs marqués « données de démonstration ». Les logos officiels des clubs ne sont pas utilisés : des visuels génériques aux couleurs des clubs les remplacent.
@@ -50,7 +51,8 @@ assets/
 |---|---|
 | Gestion d'état | `setState` pour l'état local des écrans + un `AppState extends ChangeNotifier` (événements, favoris, inscriptions, rôle, thème) écouté par `ListenableBuilder` |
 | Navigation | `Navigator.push` / `MaterialPageRoute` avec modèles passés en argument du constructeur ; `Navigator.pop(context, résultat)` attendu par `await` |
-| Paquets | `url_launcher`, `share_plus` (+ `flutter_localizations` du SDK pour les sélecteurs de date en français). Ni go_router ni paquet de gestion d'état. |
+| Paquets | `material_ui` (Material, Flutter ≥ 3.47), `url_launcher`, `share_plus`, `http` (API Gemini), `image_picker` + `google_mlkit_text_recognition` (scan d'affiche). Ni go_router ni paquet de gestion d'état. |
+| IA | `services/ai_service.dart` (Gemini, clé fournie par `--dart-define-from-file=env.json`, hors dépôt), `services/poster_scan_service.dart` (OCR sur l'appareil), `services/recommendation_service.dart` (recommandations locales) |
 | Données | `assets/data/clubs.json` (5 clubs) et `events.json` (12 événements) ; modifications conservées en mémoire pendant la session |
 
 ## 3. Utilisateurs cibles
@@ -82,6 +84,10 @@ assets/
 | F13 | Dupliquer un événement | Could | Organisateur |
 | F14 | Liste des inscrits d'un événement | Could | Organisateur |
 | F15 | Mise en page adaptée aux grands écrans (NavigationRail, grille élargie) | Could | Tous |
+| F16 | Assistant Agora : questions en français, réponses à partir des événements, raccourcis vers les fiches | Should | Tous |
+| F17 | Rédiger la description d'un événement avec l'IA | Should | Organisateur |
+| F18 | Scanner une affiche pour pré-remplir le formulaire | Could | Organisateur |
+| F19 | Recommandations « Pour toi » d'après favoris et inscriptions | Should | Étudiant |
 
 ### 4.2 Modèles de données
 
@@ -151,6 +157,7 @@ graph TD
   Shell -->|Organisateur| Dash[OrganizerDashboardScreen]
   Shell -->|Organisateur| Feed
   Shell --> Profile[ProfileScreen]
+  Feed --> ForYou[ForYouSection]
   Feed --> EventCard[EventCard]
   Clubs --> ClubCard[ClubCard]
   Fav --> EmptyState[EmptyState]
@@ -171,6 +178,8 @@ graph LR
   Role[RoleSelectScreen] -->|pushReplacement| Shell[HomeShell]
   Feed[EventsFeedScreen] -->|push · Event| Detail[EventDetailScreen]
   Fav[FavoritesScreen] -->|push · Event| Detail
+  Feed -->|push| Assist[AssistantScreen]
+  Assist -->|push · Event| Detail
   Clubs[ClubsScreen] -->|push · Club| ClubD[ClubDetailScreen]
   ClubD -->|push · Event| Detail
   Detail -->|push · Club| ClubD
@@ -195,3 +204,5 @@ graph LR
 | Instagram, lien en ligne | `url_launcher` | `https://` (application externe) |
 | Itinéraire vers le lieu | `url_launcher` | `https://www.google.com/maps/search/?api=1&query=…` |
 | Partager un événement | `share_plus` | feuille de partage du système |
+| Assistant, rédaction, structuration d'affiche | `http` → API Gemini | `https://generativelanguage.googleapis.com/v1beta/models/…:generateContent` |
+| Photo d'affiche + OCR | `image_picker` + ML Kit | caméra / galerie, traitement sur l'appareil |
