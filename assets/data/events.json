@@ -1,0 +1,86 @@
+[
+  {
+    "id": "ev-01", "clubId": "ieee", "title": "Atelier Flutter : ta première app",
+    "description": "Trois heures de pratique pour créer une application mobile avec Flutter, des widgets à la navigation. Apporte ton ordinateur avec Flutter installé.",
+    "category": "tech", "dateTime": "2027-01-16T14:00:00", "venueName": "Salle informatique B2, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 30,
+    "imageAsset": "assets/images/event_tech.png", "tags": ["Atelier", "Gratuit", "Mobile"]
+  },
+  {
+    "id": "ev-02", "clubId": "ieee", "title": "Hackathon IA for Good",
+    "description": "24 heures pour prototyper une solution d'IA utile à la ville de Sfax. Équipes de 3 à 5, mentors sur place, prix pour les trois meilleurs projets.",
+    "category": "tech", "dateTime": "2027-02-20T09:00:00", "venueName": "Amphi A, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 80,
+    "imageAsset": "assets/images/event_tech.png", "tags": ["Hackathon", "IA", "Équipe"]
+  },
+  {
+    "id": "ev-03", "clubId": "ieee", "title": "Webinaire : carrières dans l'ingénierie",
+    "description": "Des membres IEEE partagent leur parcours et répondent à vos questions sur les stages et les premiers emplois.",
+    "category": "carriere", "dateTime": "2027-01-28T19:00:00", "venueName": "En ligne",
+    "venueQuery": "ESCS Sfax", "isOnline": true, "onlineUrl": "https://meet.google.com/",
+    "capacity": 150, "imageAsset": "assets/images/event_carriere.png", "tags": ["Webinaire", "Carrière"]
+  },
+  {
+    "id": "ev-04", "clubId": "aiesec", "title": "Global Village",
+    "description": "Stands culturels, cuisine du monde et témoignages d'étudiants partis en échange. Une soirée pour voyager sans quitter le campus.",
+    "category": "culture", "dateTime": "2027-02-05T17:00:00", "venueName": "Hall principal, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 200,
+    "imageAsset": "assets/images/event_culture.png", "tags": ["International", "Soirée"]
+  },
+  {
+    "id": "ev-05", "clubId": "aiesec", "title": "Info session : volontariat à l'étranger",
+    "description": "Tout savoir sur les programmes Global Volunteer : destinations, budget, sélection et préparation au départ.",
+    "category": "carriere", "dateTime": "2027-01-21T12:30:00", "venueName": "Salle C3, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 40,
+    "imageAsset": "assets/images/event_carriere.png", "tags": ["Échange", "Gratuit"]
+  },
+  {
+    "id": "ev-06", "clubId": "mtc", "title": "Cloud Day : déployer sur le cloud",
+    "description": "Découverte des services cloud et déploiement d'une application web pas à pas. Préparation aux certifications fondamentales.",
+    "category": "tech", "dateTime": "2027-02-11T10:00:00", "venueName": "Salle informatique B1, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 35,
+    "imageAsset": "assets/images/event_tech.png", "tags": ["Cloud", "Certification"]
+  },
+  {
+    "id": "ev-07", "clubId": "mtc", "title": "Data Night : visualiser des données",
+    "description": "Soirée pratique autour de la visualisation de données : tableaux de bord, bonnes pratiques et mini-défi en binôme.",
+    "category": "tech", "dateTime": "2027-03-04T18:00:00", "venueName": "En ligne",
+    "venueQuery": "ESCS Sfax", "isOnline": true, "onlineUrl": "https://teams.microsoft.com/",
+    "capacity": 100, "imageAsset": "assets/images/event_tech.png", "tags": ["Data", "Défi"]
+  },
+  {
+    "id": "ev-08", "clubId": "epik", "title": "Prise de parole en public",
+    "description": "Atelier interactif pour gagner en aisance à l'oral : posture, voix, gestion du stress et pitch de 60 secondes.",
+    "category": "carriere", "dateTime": "2027-01-23T15:00:00", "venueName": "Salle de conférences, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 25,
+    "imageAsset": "assets/images/event_carriere.png", "tags": ["Soft skills", "Atelier"]
+  },
+  {
+    "id": "ev-09", "clubId": "epik", "title": "Tournoi de football inter-clubs",
+    "description": "Tournoi amical entre les clubs de l'ESCS. Inscription par joueur, les équipes sont formées sur place.",
+    "category": "sport", "dateTime": "2027-02-27T09:30:00", "venueName": "Complexe sportif universitaire",
+    "venueQuery": "Complexe sportif Sfax", "isOnline": false, "capacity": 60,
+    "imageAsset": "assets/images/event_sport.png", "tags": ["Football", "Inter-clubs"]
+  },
+  {
+    "id": "ev-10", "clubId": "enactus", "title": "Collecte solidaire d'hiver",
+    "description": "Collecte de vêtements chauds et de fournitures scolaires, puis distribution avec une association partenaire.",
+    "category": "humanitaire", "dateTime": "2027-01-18T09:00:00", "venueName": "Hall principal, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 50,
+    "imageAsset": "assets/images/event_humanitaire.png", "tags": ["Solidarité", "Bénévolat"]
+  },
+  {
+    "id": "ev-11", "clubId": "enactus", "title": "Pitch de projets à impact",
+    "description": "Les équipes présentent leurs projets d'entrepreneuriat social devant un jury. Le public vote pour son projet préféré.",
+    "category": "humanitaire", "dateTime": "2027-03-10T14:00:00", "venueName": "Amphi B, ESCS",
+    "venueQuery": "ESCS Sfax", "isOnline": false, "capacity": 120,
+    "imageAsset": "assets/images/event_humanitaire.png", "tags": ["Entrepreneuriat", "Pitch"]
+  },
+  {
+    "id": "ev-12", "clubId": "enactus", "title": "Course solidaire 5 km",
+    "description": "Course ouverte à tous au profit d'un projet local. Chaque inscription finance une partie du projet.",
+    "category": "sport", "dateTime": "2027-03-20T08:00:00", "venueName": "Corniche de Sfax",
+    "venueQuery": "Corniche Sfax", "isOnline": false, "capacity": 150,
+    "imageAsset": "assets/images/event_sport.png", "tags": ["Course", "Solidarité"]
+  }
+]

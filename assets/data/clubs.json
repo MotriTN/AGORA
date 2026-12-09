@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ieee",
+    "name": "IEEE ESCS Student Branch",
+    "shortName": "IEEE ESCS",
+    "description": "Branche étudiante IEEE de l'ESCS : ateliers techniques, conférences, hackathons et réseau international d'ingénieurs et d'étudiants passionnés de technologie. (Données de démonstration)",
+    "category": "Technologie",
+    "logoAsset": "assets/images/logo_ieee.png",
+    "coverAsset": "assets/images/cover_ieee.png",
+    "email": "ieee.escs@example.com",
+    "phone": "+216 00 000 001",
+    "instagramUrl": "https://www.instagram.com/explore/tags/ieeeescs/",
+    "colorHex": "#1F6FA8"
+  },
+  {
+    "id": "aiesec",
+    "name": "AIESEC in Thyna",
+    "shortName": "AIESEC",
+    "description": "Comité local AIESEC : expériences internationales, leadership des jeunes, stages et volontariat à l'étranger. (Données de démonstration)",
+    "category": "International",
+    "logoAsset": "assets/images/logo_aiesec.png",
+    "coverAsset": "assets/images/cover_aiesec.png",
+    "email": "aiesec.thyna@example.com",
+    "phone": "+216 00 000 002",
+    "instagramUrl": "https://www.instagram.com/explore/tags/aiesecthyna/",
+    "colorHex": "#2B8FD9"
+  },
+  {
+    "id": "mtc",
+    "name": "Microsoft Tech Club",
+    "shortName": "MTC",
+    "description": "Club technologique autour du cloud, de la data et du développement : sessions pratiques, certifications et projets d'équipe. (Données de démonstration)",
+    "category": "Technologie",
+    "logoAsset": "assets/images/logo_mtc.png",
+    "coverAsset": "assets/images/cover_mtc.png",
+    "email": "mtc.escs@example.com",
+    "phone": "+216 00 000 003",
+    "instagramUrl": "https://www.instagram.com/explore/tags/microsofttechclub/",
+    "colorHex": "#6B4FC8"
+  },
+  {
+    "id": "epik",
+    "name": "EPIK Leaders",
+    "shortName": "EPIK",
+    "description": "Club de développement personnel et de leadership : prise de parole, soft skills, débats et rencontres avec des professionnels. (Données de démonstration)",
+    "category": "Leadership",
+    "logoAsset": "assets/images/logo_epik.png",
+    "coverAsset": "assets/images/cover_epik.png",
+    "email": "epik.leaders@example.com",
+    "phone": "+216 00 000 004",
+    "instagramUrl": "https://www.instagram.com/explore/tags/epikleaders/",
+    "colorHex": "#C2185B"
+  },
+  {
+    "id": "enactus",
+    "name": "Enactus",
+    "shortName": "Enactus",
+    "description": "Équipe d'entrepreneuriat social : projets à impact, actions solidaires et compétitions nationales. (Données de démonstration)",
+    "category": "Entrepreneuriat social",
+    "logoAsset": "assets/images/logo_enactus.png",
+    "coverAsset": "assets/images/cover_enactus.png",
+    "email": "enactus.escs@example.com",
+    "phone": "+216 00 000 005",
+    "instagramUrl": "https://www.instagram.com/explore/tags/enactus/",
+    "colorHex": "#D9A400"
+  }
+]
