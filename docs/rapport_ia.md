@@ -59,7 +59,7 @@ void restoreEvent(Event event, int index) {
 
 ### Améliorations et validation par l'équipe
 *À remplir par l'équipe.*
-- [ ] Tester : supprimer un événement favori puis **Annuler** — le favori est-il perdu ? (`removeEvent` retire l'id des favoris et `restoreEvent` ne le remet pas) — corriger si besoin
+- [x] Bug confirmé : un événement favori supprimé puis restauré avec **Annuler** perdait son favori (`removeEvent` retirait l'id, `restoreEvent` ne le remettait pas). Correction : `removeEvent` ne touche plus aux favoris ; le getter `favorites` ne liste que les événements existants.
 - [ ] Vérifier que `restoreEvent` avec un index `-1` ne plante pas
 - [ ] Évaluer le choix d'une instance globale `appState` par rapport à un passage par constructeur ou `InheritedWidget`
 - [ ] Modifications effectuées :

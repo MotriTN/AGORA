@@ -55,7 +55,8 @@ class AppState extends ChangeNotifier {
   int removeEvent(Event event) {
     final i = _events.indexWhere((e) => e.id == event.id);
     if (i != -1) _events.removeAt(i);
-    _favoriteIds.remove(event.id);
+    // Favorites are kept: `favorites` only lists existing events, so an
+    // undone deletion gets its heart back.
     notifyListeners();
     return i;
   }
