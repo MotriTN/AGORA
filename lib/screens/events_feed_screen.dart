@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../models/event.dart';
 import '../services/app_state.dart';
 import '../services/launcher_service.dart';
+import '../services/recommendation_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/event_card.dart';
+import '../widgets/for_you_section.dart';
+import 'assistant_screen.dart';
 import 'event_detail_screen.dart';
 
 /// Events feed: search, category filters, list/grid toggle,
@@ -114,6 +117,14 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
         title: const Text('Événements'),
         actions: [
           IconButton(
+            tooltip: 'Assistant Agora (IA)',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AssistantScreen()),
+            ),
+          ),
+          IconButton(
             tooltip: _grid ? 'Afficher en liste' : 'Afficher en grille',
             icon: Icon(_grid ? Icons.view_agenda_outlined : Icons.grid_view),
             onPressed: () => setState(() => _grid = !_grid),
@@ -184,7 +195,10 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
                     message: 'Essaie une autre recherche ou une autre catégorie.',
                   );
                 }
-                return LayoutBuilder(builder: (context, constraints) {
+                final recommendations = _query.isEmpty && _category == null
+                    ? RecommendationService.forYou(appState)
+                    : const <Recommendation>[];
+                final results = LayoutBuilder(builder: (context, constraints) {
                   const pad = 16.0, gap = 12.0;
                   if (_grid) {
                     final count = (constraints.maxWidth / 240).floor().clamp(2, 6);
@@ -215,6 +229,16 @@ class _EventsFeedScreenState extends State<EventsFeedScreen> {
                     ),
                   );
                 });
+                if (recommendations.isEmpty) return results;
+                return Column(
+                  children: [
+                    ForYouSection(
+                      items: recommendations,
+                      onTap: (r) => _openDetail(r.event),
+                    ),
+                    Expanded(child: results),
+                  ],
+                );
               },
             ),
           ),
