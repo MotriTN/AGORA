@@ -7,13 +7,14 @@ Binôme : **Mohamed Trigui** et **Asma Derbel** (G4). Durée visée : 5 à 7 min
 - Agora réunit clubs, événements, inscriptions et favoris dans une seule application, avec un espace organisateur.
 
 ## 2. Démonstration (Asma puis Mohamed, 3 min)
-1. **Asma, côté étudiant :** fil (liste ⇄ grille, recherche, filtres), double appui = favori, appui long = menu, fiche événement (Maps, partage), inscription validée, favoris, **Pour toi**, **assistant IA**.
-2. **Mohamed, côté organisateur :** tableau de bord, balayage pour supprimer + **Annuler**, création avec **Rédiger avec l'IA** et **Scanner une affiche**, liste des inscrits, mode sombre.
+1. **Côté étudiant :** fil (liste ⇄ grille, recherche, filtres), double appui = favori, appui long = menu, fiche événement (Maps, partage), inscription validée, favoris, **Pour toi**, **assistant IA**.
+2. **Côté organisateur :** tableau de bord, balayage pour supprimer + **Annuler**, création avec **Rédiger avec l'IA** et **Scanner une affiche**, liste des inscrits, mode sombre.
 
-## 3. Répartition et méthode (1 min)
-- Asma : écrans étudiant (6). Mohamed : écrans organisateur + structure (5). Ensemble : modèles, état, thème, données, choix IA.
-- Deux séances de révision en binôme la semaine précédente, puis réalisation en appel Google Meet le 9 décembre (environ 2 h 10 de l'idée au prototype).
-- Git : branches et Pull Requests relues ; IA déclarée dans le rapport.
+## 3. Méthode (1 min)
+- Tout le projet a été fait ensemble, en appel Google Meet : idée, conception, code, tests et rapport.
+- Deux séances de révision en binôme la semaine précédente.
+- Premier MVP en 1 heure (sans IA), application complète avec l'IA en 2 h 10 ; ensuite vérifications, captures et rapport.
+- IA déclarée dans le rapport.
 
 ## 4. Questions probables et réponses courtes
 
