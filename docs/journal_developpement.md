@@ -1,9 +1,10 @@
 # Journal de développement — Agora
 
-Projet réalisé par Mohamed Trigui et Asma Derbel, le 9 décembre 2026, en appel Google Meet, avec l'assistance de Claude (Anthropic). Durée totale : **environ 2 h 10**, de l'idée au prototype avec IA.
+Projet réalisé par Mohamed Trigui et Asma Derbel (groupe G4), le 9 décembre 2026, en appel Google Meet, avec l'assistance de Claude (Anthropic). Durée totale : **environ 2 h 10**, de l'idée au prototype avec IA.
 
 | Heure | Étape |
 |---|---|
+| Semaine précédente | Deux séances de révision du module Développement mobile en binôme (widgets, état, navigation, gestes) |
 | ~21:00 | Choix de l'idée (vie associative de l'ESCS, 5 clubs), des rôles, des écrans et de la répartition → `AGORA_DECISIONS.md` |
 | 21:32 | Lancement de la génération : cahier des charges, puis code Flutter (11 écrans), données, visuels, rapports |
 | 21:42 | Premier commit sur GitHub (`first codes`) |
