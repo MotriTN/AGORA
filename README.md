@@ -47,7 +47,7 @@ Avec `--dart-define`, la clé est incluse dans l'application compilée et peut �
 
 ## Captures d'écran automatiques
 
-L'application se pilote seule et enregistre les 17 captures du rapport dans `docs/screenshots/` :
+L'application se pilote seule et enregistre les 17 captures du rapport dans `docs/screenshots/`. Sous Windows, émulateur ouvert : double-cliquer sur `capture_screenshots.bat`. Ou bien :
 
 ```bash
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/screenshots_test.dart -d emulator-5554 --dart-define-from-file=env.json
