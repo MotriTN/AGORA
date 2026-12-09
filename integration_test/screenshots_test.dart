@@ -8,140 +8,199 @@ import 'package:agora/main.dart' as app;
 import 'package:agora/services/app_state.dart';
 import 'package:agora/widgets/club_card.dart';
 
-/// Drives the app through every screen of docs/rapport_captures.md and
-/// saves one screenshot per screen (see test_driver/integration_test.dart).
-///
-/// flutter drive --driver=test_driver/integration_test.dart
-///   --target=integration_test/screenshots_test.dart
-///   -d emulator-5554 --dart-define-from-file=env.json
+/// Drives the app through every screen of the report and saves one
+/// screenshot per screen. Each step is independent: if one fails, it is
+/// logged, the app goes back to its home screen and the next step runs.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('captures for the report', (tester) async {
+    final failed = <String>[];
+
+    Future<void> settle() async {
+      try {
+        await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate,
+            const Duration(seconds: 8));
+      } catch (_) {
+        // An endless animation (progress indicator) must not stop the run.
+      }
+    }
+
     Future<void> shot(String name) async {
-      await tester.pumpAndSettle();
+      await settle();
       await binding.takeScreenshot(name);
+      // ignore: avoid_print
+      print('OK   $name');
     }
 
     Future<void> tap(Finder f) async {
-      await tester.ensureVisible(f);
-      await tester.pumpAndSettle();
-      await tester.tap(f);
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(f.first);
+      await settle();
+      await tester.tap(f.first);
+      await settle();
     }
 
-    /// Waits for a network call (AI) to finish: until [busy] disappears.
+    /// Waits until [busy] (an AI loading indicator) disappears.
     Future<void> waitUntilGone(Finder busy, {int seconds = 45}) async {
       await tester.pump(const Duration(milliseconds: 300));
       for (var i = 0; i < seconds * 2 && busy.evaluate().isNotEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 500));
       }
-      await tester.pumpAndSettle();
+      await settle();
+    }
+
+    /// Closes sheets, dialogs and pages: back to the home tabs.
+    Future<void> home() async {
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+      navigator.popUntil((route) => route.isFirst);
+      await settle();
+    }
+
+    Future<void> step(String name, Future<void> Function() body) async {
+      try {
+        await body();
+      } catch (e) {
+        failed.add(name);
+        // ignore: avoid_print
+        print('FAIL $name : $e');
+        try {
+          await home();
+        } catch (_) {}
+      }
     }
 
     await app.main();
-    await tester.pumpAndSettle();
+    await settle();
     if (Platform.isAndroid) {
       await binding.convertFlutterSurfaceToImage();
-      await tester.pumpAndSettle();
+      await settle();
     }
 
-    // 4.1 Accueil
-    await shot('role_select');
+    // ---------- Côté étudiant ----------
+    await step('role_select', () => shot('role_select'));
 
-    // 4.2 Fil en liste
-    await tap(find.text('Je suis étudiant'));
-    await shot('events_feed_list');
+    await step('events_feed_list', () async {
+      await tap(find.text('Je suis étudiant'));
+      await shot('events_feed_list');
+    });
 
-    // 4.3 Fil en grille, filtre Tech
-    await tap(find.byTooltip('Afficher en grille'));
-    await tap(find.widgetWithText(ChoiceChip, 'Tech'));
-    await shot('events_feed_grid');
+    await step('events_feed_grid', () async {
+      await tap(find.byTooltip('Afficher en grille'));
+      await tap(find.widgetWithText(ChoiceChip, 'Tech'));
+      await shot('events_feed_grid');
+      // Back to "Tous" by unselecting Tech (no need to scroll the chips).
+      await tap(find.widgetWithText(ChoiceChip, 'Tech'));
+      await tap(find.byTooltip('Afficher en liste'));
+    });
 
-    // 4.4 Menu de l'appui prolongé
-    await tap(find.widgetWithText(ChoiceChip, 'Tous'));
-    await tap(find.byTooltip('Afficher en liste'));
-    await tester.longPress(find.text('Atelier Flutter : ta première app'));
-    await shot('events_feed_bottom_sheet');
-    await tap(find.text('Ajouter aux favoris')); // ferme le menu + favori
+    await step('events_feed_bottom_sheet', () async {
+      await home();
+      await tester.longPress(find.text('Atelier Flutter : ta première app').first);
+      await shot('events_feed_bottom_sheet');
+      await tap(find.text('Ajouter aux favoris'));
+    });
 
-    // 4.5 Pour toi (deuxième favori : Cloud Day)
-    appState.toggleFavorite('ev-06');
-    await shot('for_you');
+    await step('for_you', () async {
+      await home();
+      if (!appState.isFavorite('ev-01')) appState.toggleFavorite('ev-01');
+      if (!appState.isFavorite('ev-06')) appState.toggleFavorite('ev-06');
+      await shot('for_you');
+    });
 
-    // 4.6 Assistant IA
-    await tap(find.byTooltip('Assistant Agora (IA)'));
-    await tester.tap(find.text('Je cherche un événement tech'));
-    await waitUntilGone(find.byType(LinearProgressIndicator));
-    await shot('assistant');
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await step('assistant', () async {
+      await home();
+      await tap(find.byTooltip('Assistant Agora (IA)'));
+      await tester.tap(find.text('Je cherche un événement tech'));
+      await waitUntilGone(find.byType(LinearProgressIndicator));
+      await shot('assistant');
+    });
 
-    // 4.7 Clubs, 4.8 Fiche club, 4.9 Fiche événement
-    await tap(find.text('Clubs'));
-    await shot('clubs');
-    await tap(find.descendant(of: find.byType(ClubCard), matching: find.text('IEEE ESCS')));
-    await shot('club_detail');
-    await tap(find.text('Atelier Flutter : ta première app'));
-    await shot('event_detail');
+    await step('clubs', () async {
+      await home();
+      await tap(find.text('Clubs'));
+      await shot('clubs');
+    });
 
-    // 4.10 Inscription : erreurs, puis inscription réelle
-    await tap(find.text("S'inscrire"));
-    await tap(find.text("Confirmer l'inscription"));
-    await shot('registration_form');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Nom et prénom'), 'Asma Derbel');
-    await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'asma.derbel@example.com');
-    await tap(find.text('Bénévole'));
-    await tap(find.byType(CheckboxListTile));
-    await tap(find.text("Confirmer l'inscription"));
-    await tester.pageBack(); // fiche événement -> fiche club
-    await tester.pumpAndSettle();
-    await tester.pageBack(); // fiche club -> clubs
-    await tester.pumpAndSettle();
+    await step('club_detail', () async {
+      await home();
+      await tap(find.text('Clubs'));
+      await tap(find.descendant(of: find.byType(ClubCard), matching: find.text('IEEE ESCS')));
+      await shot('club_detail');
+    });
 
-    // 4.11 Favoris
-    await tap(find.text('Favoris'));
-    await shot('favorites');
+    await step('event_detail', () async {
+      await tap(find.text('Atelier Flutter : ta première app'));
+      await shot('event_detail');
+    });
 
-    // 4.12 Tableau de bord organisateur
-    await tap(find.text('Profil'));
-    await tap(find.text('Organisateur'));
-    await tap(find.text('Mon club'));
-    await shot('organizer_dashboard');
+    await step('registration_form', () async {
+      await tap(find.text("S'inscrire"));
+      await tap(find.text("Confirmer l'inscription"));
+      await shot('registration_form');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Nom et prénom'), 'Asma Derbel');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'asma.derbel@example.com');
+      await tap(find.text('Bénévole'));
+      await tap(find.byType(CheckboxListTile));
+      await tap(find.text("Confirmer l'inscription"));
+    });
 
-    // 4.13 Suppression : dialogue de confirmation, puis Annuler
-    final webinar = find.text("Webinaire : carrières dans l'ingénierie");
-    await tester.ensureVisible(webinar);
-    await tester.drag(webinar, const Offset(-500, 0));
-    await shot('organizer_delete_dialog');
-    await tap(find.text('Annuler'));
+    await step('favorites', () async {
+      await home();
+      await tap(find.text('Favoris'));
+      await shot('favorites');
+    });
 
-    // 4.14 Création avec « Rédiger avec l'IA »
-    await tap(find.text('Nouvel événement'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Titre'), 'Atelier Python débutants');
-    await tester.enterText(
-        find.widgetWithText(TextFormField, 'Description'), 'gratuit, apporter son PC, 2 heures');
-    final write = find.text("Rédiger avec l'IA");
-    await tester.ensureVisible(write);
-    await tester.pumpAndSettle();
-    await tester.tap(write);
-    await waitUntilGone(find.byType(CircularProgressIndicator));
-    await shot('event_form_ai');
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    // ---------- Côté organisateur ----------
+    await step('organizer_dashboard', () async {
+      await home();
+      await tap(find.text('Profil'));
+      await tap(find.text('Organisateur'));
+      await tap(find.text('Mon club'));
+      await shot('organizer_dashboard');
+    });
 
-    // 4.15 Liste des inscrits
-    await tester.longPress(find.text('Atelier Flutter : ta première app'));
-    await tester.pumpAndSettle();
-    await tap(find.text('Voir les inscrits'));
-    await shot('registrations');
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await step('organizer_delete_dialog', () async {
+      await home();
+      final webinar = find.text("Webinaire : carrières dans l'ingénierie");
+      await tester.ensureVisible(webinar);
+      await settle();
+      await tester.drag(webinar, const Offset(-600, 0));
+      await shot('organizer_delete_dialog');
+      await tap(find.text('Annuler'));
+    });
 
-    // 4.16 Profil, clair puis sombre
-    await tap(find.text('Profil'));
-    await shot('profile');
-    await tap(find.text('Mode sombre'));
-    await shot('profile_dark');
+    await step('event_form_ai', () async {
+      await home();
+      await tap(find.text('Nouvel événement'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Titre'), 'Atelier Python débutants');
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Description'), 'gratuit, apporter son PC, 2 heures');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tap(find.text("Rédiger avec l'IA"));
+      await waitUntilGone(find.byType(CircularProgressIndicator));
+      await shot('event_form_ai');
+    });
+
+    await step('registrations', () async {
+      await home();
+      await tester.longPress(find.text('Atelier Flutter : ta première app').first);
+      await settle();
+      await tap(find.text('Voir les inscrits'));
+      await shot('registrations');
+    });
+
+    await step('profile', () async {
+      await home();
+      await tap(find.text('Profil'));
+      await shot('profile');
+    });
+
+    await step('profile_dark', () async {
+      await tap(find.text('Mode sombre'));
+      await shot('profile_dark');
+    });
+
+    // ignore: avoid_print
+    print(failed.isEmpty ? 'Toutes les captures sont faites.' : 'Captures manquées : ${failed.join(', ')}');
   });
 }
