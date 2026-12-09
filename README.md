@@ -45,6 +45,14 @@ Sans clé, l'app fonctionne : « Pour toi » et l'OCR restent actifs, et les éc
 
 Avec `--dart-define`, la clé est incluse dans l'application compilée et peut être extraite. C'est acceptable pour la démo ; pour une vraie publication, il faut passer par un serveur intermédiaire (par exemple Firebase AI Logic ou une Cloud Function) qui garde la clé.
 
+## Captures d'écran automatiques
+
+L'application se pilote seule et enregistre les 17 captures du rapport dans `docs/screenshots/` :
+
+```bash
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/screenshots_test.dart -d emulator-5554 --dart-define-from-file=env.json
+```
+
 ## Structure
 
 ```
