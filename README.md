@@ -1,12 +1,10 @@
 <div align="center">
 
-<img src="assets/images/agora_logo.png" alt="Logo Agora" width="120" />
+<img src="docs/banner.png" alt="Agora : la vie associative de l'ESCS, enfin au même endroit" width="100%" />
 
 # Agora
 
-### La vie associative de l'ESCS, enfin au même endroit
-
-Clubs · Événements · Inscriptions · Favoris · Assistant IA
+**Clubs · Événements · Inscriptions · Favoris · Assistant IA**
 
 <br />
 
@@ -27,7 +25,17 @@ Clubs · Événements · Inscriptions · Favoris · Assistant IA
 <br />
 Réalisé ensemble par **Mohamed Trigui** et **Asma Derbel**
 
-[Captures](#-captures-décran) · [Fonctionnalités](#-fonctionnalités) · [IA](#-lintelligence-artificielle-dans-agora) · [Architecture](#-architecture) · [Démarrer](#-démarrer-en-2-minutes) · [Livrables](#-livrables)
+[Captures](#-captures-décran) · [Fonctionnalités](#-fonctionnalités) · [IA](#-lintelligence-artificielle-dans-agora) · [Architecture](#-architecture) · [Démarrer](#-démarrer-en-2-minutes) · [Livrables](#-livrables) · [Feuille de route](#-feuille-de-route)
+
+</div>
+
+<br />
+
+<div align="center">
+
+| 📱 **13 écrans** | 🤖 **4 fonctions d'IA** | 🧭 **2 rôles** | 🏛️ **5 clubs** | ⚡ **MVP en 1 h** |
+|:---:|:---:|:---:|:---:|:---:|
+| étudiant et organisateur | Gemini + ML Kit + local | un seul compte, bascule au profil | 12 événements de démo | app complète avec IA en 2 h 10 |
 
 </div>
 
@@ -110,7 +118,7 @@ Clubs présentés : **IEEE ESCS Student Branch · AIESEC in Thyna · Microsoft T
 
 ---
 
-## 🏗️ Architecture
+## 🧱 Architecture
 
 ```mermaid
 graph TD
@@ -126,6 +134,12 @@ graph TD
   State -.-> Fav
   State -.-> Dash
   State -.-> App
+  classDef state fill:#B5543A,stroke:#7a3523,color:#fff
+  classDef root fill:#1F2328,stroke:#1F2328,color:#fff
+  classDef screen fill:#F7F3EE,stroke:#B5543A,color:#1F2328
+  class State state
+  class main,App root
+  class Role,Shell,Feed,Clubs,Fav,Dash,Profile screen
 ```
 
 ### 🧭 Navigation et passage de données
@@ -139,6 +153,10 @@ graph LR
   Reg -.->|pop · Registration| Detail
   Dash[Tableau de bord] -->|push · Event?| Form[Formulaire]
   Form -.->|pop · Event| Dash
+  classDef ai fill:#8E75B2,stroke:#5b4a7a,color:#fff
+  classDef form fill:#6B7F3A,stroke:#46552a,color:#fff
+  class Assist ai
+  class Reg,Form form
 ```
 
 Les modèles voyagent **par constructeur** (`EventDetailScreen(event: e)`) ; les résultats reviennent avec `Navigator.pop(context, résultat)` attendu par `await`.
@@ -210,11 +228,28 @@ flutter pub get
 
 **Activer l'IA (facultatif)** : créez une clé gratuite sur [Google AI Studio](https://aistudio.google.com/app/apikey), puis :
 
-```bash
-copy env.example.json env.json      # macOS / Linux : cp
-# collez votre clé dans env.json, jamais dans Git
+<table>
+<tr><th>🪟 Windows (cmd)</th><th>🍎 macOS / 🐧 Linux</th></tr>
+<tr><td>
+
+```bat
+copy env.example.json env.json
+notepad env.json
 flutter run --dart-define-from-file=env.json
 ```
+
+</td><td>
+
+```bash
+cp env.example.json env.json
+nano env.json
+flutter run --dart-define-from-file=env.json
+```
+
+</td></tr>
+</table>
+
+Collez la clé dans `env.json` : ce fichier est ignoré par Git.
 
 Sans clé, l'application fonctionne entièrement : **Pour toi** et l'OCR restent actifs, et les écrans IA affichent un message clair.
 
@@ -251,13 +286,25 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 ---
 
+## 🔭 Feuille de route
+
+- [x] MVP : fil, clubs, fiches, inscription, favoris, tableau de bord organisateur
+- [x] Quatre fonctions d'IA : assistant, rédaction, scan d'affiche, recommandations
+- [x] Mode sombre, interface responsive, captures automatisées
+- [ ] Sauvegarde locale des favoris et inscriptions (`shared_preferences`)
+- [ ] Back-end et comptes (Firebase) pour partager les données entre téléphones
+- [ ] Serveur intermédiaire pour protéger la clé Gemini
+- [ ] Notifications de rappel avant un événement
+
+---
+
 ## 🤝 L'équipe
 
 <div align="center">
 
-| <img src="https://github.com/MotriTN.png" width="90" style="border-radius:50%" /> | 👩‍💻 |
+| <a href="https://github.com/MotriTN"><img src="https://github.com/MotriTN.png" width="100" alt="Mohamed Trigui" /></a> | <img src="https://ui-avatars.com/api/?name=Asma+Derbel&size=200&background=6B7F3A&color=fff&rounded=true&bold=true" width="100" alt="Asma Derbel" /> |
 |:---:|:---:|
-| **Mohamed Trigui** | **Asma Derbel** |
+| **Mohamed Trigui**<br /><sub>[@MotriTN](https://github.com/MotriTN)</sub> | **Asma Derbel**<br /><sub>Binôme</sub> |
 
 Tout le projet a été réalisé **ensemble**, en appel Google Meet : idée, conception, code, tests, captures et rapport.
 
@@ -267,5 +314,7 @@ Tout le projet a été réalisé **ensemble**, en appel Google Meet : idée, con
 
 <div align="center">
 <br />
-<sub>Fait avec ❤️ et Flutter à Sfax · Données de démonstration : merci aux clubs de l'ESCS</sub>
+<sub>Fait avec ❤️ et Flutter à Sfax · Projet académique · Données de démonstration : merci aux clubs de l'ESCS</sub>
+<br />
+<sub><a href="#agora">⬆ Retour en haut</a></sub>
 </div>
