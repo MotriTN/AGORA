@@ -281,7 +281,6 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 | 🤖 [Rapport d'intégration de l'IA](docs/rapport_ia.md) | 6 cas : prompt, contenu généré, améliorations et validation, analyse critique |
 | 🖼️ [Rapport de captures](docs/rapport_captures.md) | Chaque écran avec sa description |
 | ⏱️ [Journal de développement](docs/journal_developpement.md) | MVP en 1 h, application complète avec l'IA en 2 h 10 |
-| 🎤 [Notes pour l'oral](docs/presentation_orale.md) | Démo, méthode, questions probables |
 | 📘 [Mini-livre de révision](docs/Mini_Livre_Revision_Agora.pdf) | 23 pages pour expliquer chaque fichier du code |
 
 ---
